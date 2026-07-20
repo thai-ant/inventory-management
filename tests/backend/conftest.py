@@ -22,6 +22,44 @@ def client():
 
 
 @pytest.fixture
+def restore_orders():
+    """Snapshot and restore the shared orders list around mutating tests.
+
+    main.py imports the module-level list object by name, so restoration
+    must mutate it in place (clear + extend), never rebind it.
+    """
+    import mock_data
+    snapshot = list(mock_data.orders)
+    yield
+    mock_data.orders.clear()
+    mock_data.orders.extend(snapshot)
+
+
+@pytest.fixture
+def restore_purchase_orders():
+    """Snapshot and restore the shared purchase_orders list (in place)."""
+    import mock_data
+    snapshot = list(mock_data.purchase_orders)
+    yield
+    mock_data.purchase_orders.clear()
+    mock_data.purchase_orders.extend(snapshot)
+
+
+@pytest.fixture
+def restore_tasks():
+    """Snapshot and restore the in-memory tasks list (in place).
+
+    Unlike the other data, tasks live in main.py (not mock_data) since
+    they are never loaded from JSON.
+    """
+    import main
+    snapshot = list(main.tasks)
+    yield
+    main.tasks.clear()
+    main.tasks.extend(snapshot)
+
+
+@pytest.fixture
 def sample_inventory_item():
     """Sample inventory item for testing."""
     return {
